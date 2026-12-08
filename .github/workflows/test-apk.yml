@@ -47,9 +47,14 @@ jobs:
             exit 1
           fi
           umask 077
-          mkdir -p "$HOME/.android"
-          printf '%s' "$TEST_APK_DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
-          chmod 600 "$HOME/.android/debug.keystore"
+          # AGP 8.13 on Linux looks in $XDG_CONFIG_HOME/.android (default ~/.config/.android)
+          # before ~/.android, so pin the Android prefs folder explicitly.
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          for dir in "$HOME/.android" "$HOME/.config/.android"; do
+            mkdir -p "$dir"
+            printf '%s' "$TEST_APK_DEBUG_KEYSTORE_B64" | base64 -d > "$dir/debug.keystore"
+            chmod 600 "$dir/debug.keystore"
+          done
 
       - name: Build full release APK (test package, debug-signed)
         run: >
