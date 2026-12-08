@@ -38,6 +38,19 @@ jobs:
           [ -n "$NUVIO_SUPABASE_ANON_KEY" ] && printf 'NUVIO_SUPABASE_ANON_KEY=%s\n' "$NUVIO_SUPABASE_ANON_KEY" >> local.properties
           true
 
+      - name: Install fixed test signing key
+        env:
+          TEST_APK_DEBUG_KEYSTORE_B64: ${{ secrets.TEST_APK_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$TEST_APK_DEBUG_KEYSTORE_B64" ]; then
+            echo "::error::Secret TEST_APK_DEBUG_KEYSTORE_B64 is empty or missing; refusing to sign with a random debug key."
+            exit 1
+          fi
+          umask 077
+          mkdir -p "$HOME/.android"
+          printf '%s' "$TEST_APK_DEBUG_KEYSTORE_B64" | base64 -d > "$HOME/.android/debug.keystore"
+          chmod 600 "$HOME/.android/debug.keystore"
+
       - name: Build full release APK (test package, debug-signed)
         run: >
           ./gradlew :app:assembleFullRelease --stacktrace
