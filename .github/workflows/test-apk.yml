@@ -60,7 +60,7 @@ jobs:
         run: >
           ./gradlew :app:assembleFullRelease --stacktrace
           -PnuvioAppIdSuffix=.issue208
-          -ParcVersionCode=1690
+          -ParcVersionCode=1691
           -ParcVersionName=1.2.0-arc.6-issue208-autoplay
 
       - name: Remove local properties
